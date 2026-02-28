@@ -28,10 +28,12 @@ public struct ConnectionStatusView: View {
             Text(stateString)
                 .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundColor(statusColor)
+                .lineLimit(1)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(.ultraThinMaterial, in: Capsule())
+        .fixedSize(horizontal: true, vertical: false)
         .onChange(of: stateString, initial: true) { _, newValue in
             withAnimation(newValue == "Connected" ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default) {
                 isPulsing = (newValue == "Connected")
