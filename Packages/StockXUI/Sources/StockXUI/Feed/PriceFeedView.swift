@@ -1,0 +1,101 @@
+//
+//  PriceFeedView.swift
+//  StockXUI
+//
+//  Created by Mohamed Nassar.
+//
+
+import SwiftUI
+import StockXCore
+
+public struct PriceFeedView: View {
+    @Bindable var viewModel: PriceFeedViewModel
+    let onSymbolTapped: (String) -> Void
+    let onSettingsTapped: () -> Void
+    
+    public init(
+        viewModel: PriceFeedViewModel,
+        onSymbolTapped: @escaping (String) -> Void,
+        onSettingsTapped: @escaping () -> Void
+    ) {
+        self.viewModel = viewModel
+        self.onSymbolTapped = onSymbolTapped
+        self.onSettingsTapped = onSettingsTapped
+    }
+    
+    public var body: some View {
+        ZStack {
+            // Premium background
+            #if os(iOS)
+            Color(UIColor.systemGroupedBackground).ignoresSafeArea()
+            #else
+            Color(NSColor.windowBackgroundColor).ignoresSafeArea()
+            #endif
+            
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    ForEach(viewModel.symbols) { symbol in
+                        StockRowView(symbol: symbol) {
+                            onSymbolTapped(symbol.id)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                // Use explicit animation mapped to the exact source of truth (symbols array)
+                .animation(.spring(response: 0.4, dampingFraction: 0.7), value: viewModel.symbols)
+            }
+        }
+        .navigationTitle("StockX")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.large)
+        #endif
+        .toolbar {
+            #if os(iOS)
+            ToolbarItem(placement: .topBarLeading) {
+                ConnectionStatusView(stateString: viewModel.connectionState)
+            }
+            
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 16) {
+                    Button {
+                        viewModel.toggleFeed()
+                    } label: {
+                        Image(systemName: viewModel.isFeedActive ? "stop.circle.fill" : "play.circle.fill")
+                            .font(.system(size: 22))
+                            .foregroundColor(viewModel.isFeedActive ? .red : .green)
+                    }
+                    
+                    Button(action: onSettingsTapped) {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 20))
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            #else
+            ToolbarItem(placement: .automatic) {
+                ConnectionStatusView(stateString: viewModel.connectionState)
+            }
+            
+            ToolbarItem(placement: .primaryAction) {
+                HStack(spacing: 16) {
+                    Button {
+                        viewModel.toggleFeed()
+                    } label: {
+                        Image(systemName: viewModel.isFeedActive ? "stop.circle.fill" : "play.circle.fill")
+                            .font(.system(size: 22))
+                            .foregroundColor(viewModel.isFeedActive ? .red : .green)
+                    }
+                    
+                    Button(action: onSettingsTapped) {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 20))
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            #endif
+        }
+    }
+}

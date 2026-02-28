@@ -6,7 +6,8 @@ import PackageDescription
 let package = Package(
     name: "StockXUI",
     platforms: [
-        .iOS(.v18)
+        .iOS(.v18),
+        .macOS(.v15)
     ],
     products: [
         .library(
