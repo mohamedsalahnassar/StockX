@@ -42,10 +42,11 @@ public final class URLSessionWebSocketClient: WebSocketClient, @unchecked Sendab
         
         stateSubject.send(.connecting)
         
-        // Cancel any existing tasks/connections just in case
-        await disconnect()
-        
-        stateSubject.send(.connecting) // Send connecting again if disconnect flipped it
+        // Cancel any existing tasks/connections manually to avoid emitting a disconnected state event
+        receiveTask?.cancel()
+        receiveTask = nil
+        webSocketTask?.cancel(with: .goingAway, reason: nil)
+        webSocketTask = nil
         
         webSocketTask = session.webSocketTask(with: url)
         webSocketTask?.resume()
