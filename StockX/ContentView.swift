@@ -2,21 +2,79 @@
 //  ContentView.swift
 //  StockX
 //
-//  Created by Mohamed Nassar on 28/02/2026.
+//  Created by Mohamed Nassar.
 //
 
 import SwiftUI
+import StockXCore
+import StockXNetworking
+import StockXUI
 
 struct ContentView: View {
+    let feedViewModel: PriceFeedViewModel
+    let feedService: PriceFeedService
+    
+    @State private var navigationPath = NavigationPath()
+    @State private var isSettingsPresented = false
+    @State private var updateInterval: TimeInterval = 2.0
+    
     var body: some View {
-        NavigationStack {
-            Text("StockX")
-                .font(.largeTitle)
-                .fontWeight(.bold)
+        NavigationStack(path: $navigationPath) {
+            PriceFeedView(
+                viewModel: feedViewModel,
+                onSymbolTapped: { symbolId in
+                    navigationPath.append(symbolId)
+                },
+                onSettingsTapped: {
+                    isSettingsPresented = true
+                }
+            )
+            .navigationDestination(for: String.self) { symbolId in
+                if let symbol = feedViewModel.symbols.first(where: { $0.id == symbolId }) {
+                    let detailVM = SymbolDetailViewModel(
+                        symbol: symbol,
+                        pricePublisher: feedService.priceUpdatePublisher
+                    )
+                    SymbolDetailView(viewModel: detailVM)
+                } else {
+                    Text("Symbol Not Found")
+                }
+            }
+        }
+        .sheet(isPresented: $isSettingsPresented) {
+            NavigationStack {
+                SettingsView(updateInterval: $updateInterval)
+                    .onChange(of: updateInterval) { _, newValue in
+                        feedService.updateInterval = newValue
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Done") {
+                                isSettingsPresented = false
+                            }
+                        }
+                    }
+            }
+        }
+        .onOpenURL { url in
+            handleDeepLink(url)
         }
     }
-}
-
-#Preview {
-    ContentView()
+    
+    private func handleDeepLink(_ url: URL) {
+        // Expected format: stockx://symbol/{TICKER}
+        guard url.scheme == "stockx",
+              url.host == "symbol",
+              let symbolId = url.pathComponents.last,
+              !symbolId.isEmpty else {
+            return
+        }
+        
+        // Ensure the symbol exists
+        if feedViewModel.symbols.contains(where: { $0.id == symbolId }) {
+            // Push to path if not already there, or reset path and push
+            navigationPath = NavigationPath()
+            navigationPath.append(symbolId)
+        }
+    }
 }

@@ -6,8 +6,7 @@ import PackageDescription
 let package = Package(
     name: "StockXCore",
     platforms: [
-        .iOS(.v18),
-        .macOS(.v15)
+        .iOS(.v18)
     ],
     products: [
         .library(
