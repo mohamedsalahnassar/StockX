@@ -61,7 +61,7 @@ public final class PriceFeedViewModel {
                 self.isConnected = (stateString == "Connected")
                 
                 // Keep the toggle synced with the underlying socket state
-                if !self.isConnected {
+                if stateString == "Disconnected" {
                     self.isFeedActive = false
                 }
             }
