@@ -59,16 +59,22 @@
 		};
 		AA568F0A2F52D9090023A510 /* StockX */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = StockX;
 			sourceTree = "<group>";
 		};
 		AA568F1A2F52D90B0023A510 /* StockXTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = StockXTests;
 			sourceTree = "<group>";
 		};
 		AA568F242F52D90B0023A510 /* StockXUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = StockXUITests;
 			sourceTree = "<group>";
 		};
@@ -170,8 +176,6 @@
 				AA568F1A2F52D90B0023A510 /* StockXTests */,
 			);
 			name = StockXTests;
-			packageProductDependencies = (
-			);
 			productName = StockXTests;
 			productReference = AA568F172F52D90B0023A510 /* StockXTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -193,8 +197,6 @@
 				AA568F242F52D90B0023A510 /* StockXUITests */,
 			);
 			name = StockXUITests;
-			packageProductDependencies = (
-			);
 			productName = StockXUITests;
 			productReference = AA568F212F52D90B0023A510 /* StockXUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -233,9 +235,9 @@
 			mainGroup = AA568EFF2F52D9090023A510;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				AA46F5522F52ECC300C850B8 /* XCLocalSwiftPackageReference "Packages/StockXCore" */,
-				AA46F5552F52ECD100C850B8 /* XCLocalSwiftPackageReference "Packages/StockXNetworking" */,
-				AA46F5582F52ECEC00C850B8 /* XCLocalSwiftPackageReference "Packages/StockXUI" */,
+				AA46F5522F52ECC300C850B8 /* XCLocalSwiftPackageReference "StockXCore" */,
+				AA46F5552F52ECD100C850B8 /* XCLocalSwiftPackageReference "StockXNetworking" */,
+				AA46F5582F52ECEC00C850B8 /* XCLocalSwiftPackageReference "StockXUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA568F092F52D9090023A510 /* Products */;
@@ -442,10 +444,10 @@
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StockXInfo.plist;
 				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -475,10 +477,10 @@
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StockXInfo.plist;
 				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -628,15 +630,15 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		AA46F5522F52ECC300C850B8 /* XCLocalSwiftPackageReference "Packages/StockXCore" */ = {
+		AA46F5522F52ECC300C850B8 /* XCLocalSwiftPackageReference "StockXCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/StockXCore;
 		};
-		AA46F5552F52ECD100C850B8 /* XCLocalSwiftPackageReference "Packages/StockXNetworking" */ = {
+		AA46F5552F52ECD100C850B8 /* XCLocalSwiftPackageReference "StockXNetworking" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/StockXNetworking;
 		};
-		AA46F5582F52ECEC00C850B8 /* XCLocalSwiftPackageReference "Packages/StockXUI" */ = {
+		AA46F5582F52ECEC00C850B8 /* XCLocalSwiftPackageReference "StockXUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/StockXUI;
 		};
