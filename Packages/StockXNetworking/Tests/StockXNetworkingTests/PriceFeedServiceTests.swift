@@ -1,8 +1,8 @@
 //
 //  PriceFeedServiceTests.swift
-//  StockXNetworking
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import Testing

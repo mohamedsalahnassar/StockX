@@ -1,6 +1,6 @@
 //
 //  StockXUITests.swift
-//  StockXUITests
+//  StockX
 //
 //  Created by Mohamed Nassar on 28/02/2026.
 //

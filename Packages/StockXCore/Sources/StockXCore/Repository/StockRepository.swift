@@ -1,8 +1,8 @@
 //
 //  StockRepository.swift
-//  StockXCore
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import Foundation
