@@ -20,7 +20,6 @@ struct StockXApp: App {
     
     // App-level State
     @State private var feedViewModel: PriceFeedViewModel
-    @State private var isSettingsPresented = false
     
     init() {
         self.repository = DefaultStockRepository()
