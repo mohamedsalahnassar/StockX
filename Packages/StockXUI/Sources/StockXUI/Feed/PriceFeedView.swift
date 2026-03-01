@@ -47,6 +47,9 @@ public struct PriceFeedView: View {
             }
         }
         .navigationTitle("StockX")
+        .onAppear {
+            viewModel.startFeed()
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
         #endif
