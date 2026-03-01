@@ -21,47 +21,47 @@ public struct SettingsView: View {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        Text("Update Frequency", bundle: .module)
+                        Text(String(localized: "settings.updateFrequency", defaultValue: "Update Frequency", bundle: .module))
                         Spacer()
-                        Text("\(updateInterval, specifier: "%.1f") ") + Text("sec", bundle: .module)
+                        Text("\(updateInterval, specifier: "%.1f") ") + Text(String(localized: "settings.sec", defaultValue: "sec", bundle: .module))
                             .foregroundColor(.secondary)
                             .monospacedDigit()
                     }
                     
                     Slider(value: $updateInterval, in: 0.5...5.0, step: 0.5) {
-                        Text("Interval", bundle: .module)
+                        Text(String(localized: "settings.interval", defaultValue: "Interval", bundle: .module))
                     } minimumValueLabel: {
-                        Text("0.5s", bundle: .module)
+                        Text(String(localized: "settings.interval.0.5s", defaultValue: "0.5s", bundle: .module))
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     } maximumValueLabel: {
-                        Text("5.0s", bundle: .module)
+                        Text(String(localized: "settings.interval.5.0s", defaultValue: "5.0s", bundle: .module))
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Feed Configuration", bundle: .module)
+                Text(String(localized: "settings.feedConfiguration", defaultValue: "Feed Configuration", bundle: .module))
             } footer: {
-                Text("Controls how often random mock price payloads are generated and sent to the Postman Echo WebSocket server.", bundle: .module)
+                Text(String(localized: "settings.feedConfiguration.description", defaultValue: "Controls how often random mock price payloads are generated and sent to the Postman Echo WebSocket server.", bundle: .module))
             }
             
             Section {
                 LabeledContent {
-                    Text("1.0.0 (Phase 5)", bundle: .module)
-                } label: { Text("Version", bundle: .module) }
+                    Text(String(localized: "settings.version.value", defaultValue: "1.0.0 (Phase 5)", bundle: .module))
+                } label: { Text(String(localized: "settings.version", defaultValue: "Version", bundle: .module)) }
                 
                 LabeledContent {
-                    Text("SwiftUI iOS 18 + Swift 6", bundle: .module)
-                } label: { Text("Framework", bundle: .module) }
+                    Text(String(localized: "settings.framework.value", defaultValue: "SwiftUI iOS 18 + Swift 6", bundle: .module))
+                } label: { Text(String(localized: "settings.framework", defaultValue: "Framework", bundle: .module)) }
                 
                 LabeledContent {
-                    Text("MVVM / SPM Modules", bundle: .module)
-                } label: { Text("Architecture", bundle: .module) }
+                    Text(String(localized: "settings.architecture.value", defaultValue: "MVVM / SPM Modules", bundle: .module))
+                } label: { Text(String(localized: "settings.architecture", defaultValue: "Architecture", bundle: .module)) }
                 
             } header: {
-                Text("About", bundle: .module)
+                Text(String(localized: "settings.about", defaultValue: "About", bundle: .module))
             }
             
             Section {
@@ -75,13 +75,13 @@ public struct SettingsView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                     } label: {
-                        Text("Language", bundle: .module)
+                        Text(String(localized: "settings.language", defaultValue: "Language", bundle: .module))
                             .foregroundColor(.primary)
                     }
                 }
             }
         }
-        .navigationTitle(Text("Settings", bundle: .module))
+        .navigationTitle(Text(String(localized: "settings.title", defaultValue: "Settings", bundle: .module)))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

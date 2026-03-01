@@ -9,7 +9,7 @@ import Foundation
 
 /// Defines the possible connection states for the underlying real-time feed.
 public enum ConnectionState: String, Sendable, Equatable, CaseIterable {
-    case disconnected = "Disconnected"
-    case connecting = "Connecting"
-    case connected = "Connected"
+    case disconnected = "connection.disconnected"
+    case connecting = "connection.connecting"
+    case connected = "connection.connected"
 }

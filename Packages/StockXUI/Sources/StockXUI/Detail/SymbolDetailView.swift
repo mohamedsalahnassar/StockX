@@ -62,7 +62,7 @@ public struct SymbolDetailView: View {
                     
                     // Description Block
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("About", bundle: .module)
+                        Text(String(localized: "symbol.about", defaultValue: "About", bundle: .module))
                             .font(.title3.bold())
                         
                         Text(viewModel.symbol.description)

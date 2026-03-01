@@ -2,159 +2,385 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%.1f " : {
-
-    },
-    "0.5s" : {
-
-    },
-    "1.0.0 (Phase 5)" : {
-
-    },
-    "5.0s" : {
-
-    },
-    "About" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حول"
+            "value" : "%.1f "
           }
         }
       }
     },
-    "Architecture" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الهيكلية"
-          }
-        }
-      }
-    },
-    "Connected" : {
-      "extractionState" : "stale",
+    "connection.connected" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "متصل"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Connected"
+          }
         }
       }
     },
-    "Connecting" : {
-      "extractionState" : "stale",
+    "connection.connecting" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جاري الاتصال"
           }
-        }
-      }
-    },
-    "Controls how often random mock price payloads are generated and sent to the Postman Echo WebSocket server." : {
-      "localizations" : {
-        "ar" : {
+        },
+        "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتحكم في وتيرة إنشاء وإرسال أسعار تجريبية إلى خادم اتصال Postman Echo."
+            "state" : "new",
+            "value" : "Connecting"
           }
         }
       }
     },
-    "Disconnected" : {
-      "extractionState" : "stale",
+    "connection.disconnected" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "غير متصل"
           }
-        }
-      }
-    },
-    "Down" : {
-      "localizations" : {
-        "ar" : {
+        },
+        "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "هبوط"
+            "state" : "new",
+            "value" : "Disconnected"
           }
         }
       }
     },
-    "Feed Configuration" : {
+    "settings.about" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حول"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "settings.architecture" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهيكلية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Architecture"
+          }
+        }
+      }
+    },
+    "settings.architecture.value" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MVVM / SPM Modules"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "MVVM / SPM Modules"
+          }
+        }
+      }
+    },
+    "settings.feedConfiguration" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "إعدادات البث"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Feed Configuration"
+          }
         }
       }
     },
-    "Framework" : {
+    "settings.feedConfiguration.description" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتحكم في وتيرة إنشاء وإرسال أسعار تجريبية إلى خادم اتصال Postman Echo."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Controls how often random mock price payloads are generated and sent to the Postman Echo WebSocket server."
+          }
+        }
+      }
+    },
+    "settings.framework" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "إطار العمل"
           }
-        }
-      }
-    },
-    "Hold" : {
-      "localizations" : {
-        "ar" : {
+        },
+        "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "ثبات"
+            "state" : "new",
+            "value" : "Framework"
           }
         }
       }
     },
-    "Interval" : {
+    "settings.framework.value" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SwiftUI iOS 18 + Swift 6"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SwiftUI iOS 18 + Swift 6"
+          }
+        }
+      }
+    },
+    "settings.interval" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "المدة"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Interval"
+          }
         }
       }
     },
-    "Language" : {
+    "settings.interval.0.5s" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.5s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "0.5s"
+          }
+        }
+      }
+    },
+    "settings.interval.5.0s" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5.0s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "5.0s"
+          }
+        }
+      }
+    },
+    "settings.language" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اللغة"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Language"
+          }
         }
       }
     },
-    "MVVM / SPM Modules" : {
-
-    },
-    "sec" : {
+    "settings.sec" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ث"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "sec"
+          }
         }
       }
     },
-    "Settings" : {
+    "settings.title" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "الإعدادات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "settings.updateFrequency" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وتيرة التحديث"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Update Frequency"
+          }
+        }
+      }
+    },
+    "settings.version" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدار"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "settings.version.value" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1.0.0 (Phase 5)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "1.0.0 (Phase 5)"
+          }
+        }
+      }
+    },
+    "stock.down" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هبوط"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Down"
+          }
+        }
+      }
+    },
+    "stock.hold" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبات"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hold"
+          }
+        }
+      }
+    },
+    "stock.up" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صعود"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Up"
           }
         }
       }
@@ -169,35 +395,19 @@
         }
       }
     },
-    "SwiftUI iOS 18 + Swift 6" : {
-
-    },
-    "Up" : {
+    "symbol.about" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "صعود"
+            "value" : "حول"
           }
-        }
-      }
-    },
-    "Update Frequency" : {
-      "localizations" : {
-        "ar" : {
+        },
+        "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "وتيرة التحديث"
-          }
-        }
-      }
-    },
-    "Version" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإصدار"
+            "state" : "new",
+            "value" : "About"
           }
         }
       }

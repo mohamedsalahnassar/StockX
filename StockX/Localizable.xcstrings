@@ -1,26 +1,458 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Done" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تم"
+  "sourceLanguage": "en",
+  "strings": {
+    "Done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم"
           }
         }
       }
     },
-    "Symbol Not Found" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الرمز غير موجود"
+    "symbol.AAPL.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصمم وتصنع وتسوق الهواتف الذكية وأجهزة الكمبيوتر الشخصية والأجهزة اللوحية والأجهزة القابلة للارتداء والملحقات في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.ABBV.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discovers, develops, manufactures, and sells pharmaceuticals worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكتشف وتطور وتصنع وتبيع الأدوية في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.AMD.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operates as a semiconductor company worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل كشركة أشباه موصلات في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.AMZN.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engages in the retail sale of consumer products and subscriptions through online and physical stores in North America and internationally."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل في البيع بالتجزئة للمنتجات الاستهلاكية والاشتراكات من خلال المتاجر عبر الإنترنت والمتاجر الفعلية في أمريكا الشمالية وعلى الصعيد الدولي."
+          }
+        }
+      }
+    },
+    "symbol.AVGO.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Designs, develops, and supplies various semiconductor devices with a focus on complex digital and mixed signal complementary metal oxide semiconductor based devices."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصمم وتطور وتورد مختلف أجهزة أشباه الموصلات مع التركيز على الأجهزة الرقمية المعقدة والأجهزة القائمة على أشباه الموصلات من أكسيد المعدن التكميلي ذات الإشارة المختلطة."
+          }
+        }
+      }
+    },
+    "symbol.BRK.B.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engages in the insurance, freight rail transportation, and utility businesses worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل في أعمال التأمين ونقل البضائع بالسكك الحديدية والمرافق في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.COST.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engages in the operation of membership warehouses in the United States, Puerto Rico, Canada, the United Kingdom, Mexico, Japan, Korea, Australia, Spain, France, Iceland, New Zealand, and Sweden."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل في تشغيل مستودعات العضوية في الولايات المتحدة وبورتوريكو وكندا والمملكة المتحدة والمكسيك واليابان وكوريا وأستراليا وإسبانيا وفرنسا وأيسلندا ونيوزيلندا والسويد."
+          }
+        }
+      }
+    },
+    "symbol.CRM.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provides customer relationship management technology that brings companies and customers together worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توفر تكنولوجيا إدارة علاقات العملاء التي تجمع الشركات والعملاء معًا في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.GOOGL.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدم منتجات ومنصات متنوعة في الولايات المتحدة وأوروبا والشرق الأوسط وأفريقيا وآسيا والمحيط الهادئ وكندا وأمريكا اللاتينية."
+          }
+        }
+      }
+    },
+    "symbol.HD.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operates as a home improvement retailer."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل كبائع تجزئة لتحسين المنازل."
+          }
+        }
+      }
+    },
+    "symbol.JNJ.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Researches, develops, manufactures, and sells various products in the healthcare field worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبحث، وتطور، وتصنع، وتبيع منتجات متنوعة في مجال الرعاية الصحية في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.JPM.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operates as a financial services company worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل كشركة خدمات مالية في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.KO.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A beverage company, manufactures, markets, and sells various nonalcoholic beverages worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شركة مشروبات، تصنع وتسوق وتبيع مختلف المشروبات غير الكحولية في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.LLY.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discovers, develops, and markets human pharmaceuticals worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكتشف وتطور وتسوق المستحضرات الصيدلانية البشرية في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.MA.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A technology company, provides transaction processing and other payment-related products and services in the United States and internationally."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شركة تكنولوجيا توفر معالجة المعاملات والمنتجات والخدمات الأخرى المتعلقة بالدفع في الولايات المتحدة وعلى الصعيد الدولي."
+          }
+        }
+      }
+    },
+    "symbol.META.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Develops products that enable people to connect and share with friends and family through mobile devices, personal computers, virtual reality headsets, and wearables."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطور منتجات تمكن الأشخاص من التواصل والمشاركة مع الأصدقاء والعائلة من خلال الأجهزة المحمولة وأجهزة الكمبيوتر الشخصية وسماعات الواقع الافتراضي والأجهزة القابلة للارتداء."
+          }
+        }
+      }
+    },
+    "symbol.MRK.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operates as a healthcare company worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل كشركة رعاية صحية في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.MSFT.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Develops, licenses, and supports software, services, devices, and solutions worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطور وترخص وتدعم البرمجيات والخدمات والأجهزة والحلول في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.NFLX.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provides entertainment services. It offers TV series, documentaries, feature films, and mobile games across various genres and languages."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدم خدمات ترفيهية. تقدم مسلسلات تلفزيونية وأفلام وثائقية وأفلام روائية وألعاب محمولة عبر مختلف الأنواع واللغات."
+          }
+        }
+      }
+    },
+    "symbol.NVDA.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provides graphics, and compute and networking solutions in the United States, Taiwan, China, and internationally."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توفر حلول الرسومات والحوسبة والشبكات في الولايات المتحدة وتايوان والصين وعلى الصعيد الدولي."
+          }
+        }
+      }
+    },
+    "symbol.PEP.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manufactures, markets, distributes, and sells various beverages and convenient foods worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصنع وتسوق وتوزع وتبيع مختلف المشروبات والأطعمة المريحة في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbol.PG.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provides branded consumer packaged goods to consumers in North and Latin America, Europe, the Asia Pacific, Greater China, India, the Middle East, and Africa."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توفر سلعاً استهلاكية معبأة ذات علامة تجارية للمستهلكين في أمريكا الشمالية واللاتينية وأوروبا وآسيا والمحيط الهادئ والصين الكبرى والهند والشرق الأوسط وأفريقيا."
+          }
+        }
+      }
+    },
+    "symbol.TSLA.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Designs, develops, manufactures, leases, and sells electric vehicles, and energy generation and storage systems."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصمم وتطور وتصنع وتؤجر وتبيع السيارات الكهربائية وأنظمة توليد وتخزين الطاقة."
+          }
+        }
+      }
+    },
+    "symbol.UNH.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operates as a diversified health care company in the United States."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل كشركة رعاية صحية متنوعة في الولايات المتحدة."
+          }
+        }
+      }
+    },
+    "symbol.V.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operates as a payments technology company worldwide."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل كشركة لتكنولوجيا المدفوعات في جميع أنحاء العالم."
+          }
+        }
+      }
+    },
+    "symbolNotFound": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرمز غير موجود"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Symbol Not Found"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

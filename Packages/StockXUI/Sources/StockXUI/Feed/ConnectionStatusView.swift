@@ -25,7 +25,7 @@ public struct ConnectionStatusView: View {
                 .shadow(color: statusColor.opacity(0.5), radius: isPulsing ? 4 : 0)
                 .scaleEffect(isPulsing ? 1.2 : 1.0)
             
-            Text(LocalizedStringKey(state.rawValue), bundle: .module)
+            Text(localizedState)
                 .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundColor(statusColor)
                 .lineLimit(1)
@@ -46,6 +46,14 @@ public struct ConnectionStatusView: View {
         case .connected: return .green
         case .connecting: return .orange
         case .disconnected: return .red
+        }
+    }
+    
+    private var localizedState: String {
+        switch state {
+        case .disconnected: return String(localized: "connection.disconnected", defaultValue: "Disconnected", bundle: .module)
+        case .connecting: return String(localized: "connection.connecting", defaultValue: "Connecting", bundle: .module)
+        case .connected: return String(localized: "connection.connected", defaultValue: "Connected", bundle: .module)
         }
     }
 }

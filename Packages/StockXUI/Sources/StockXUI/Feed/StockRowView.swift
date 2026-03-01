@@ -89,9 +89,9 @@ public struct StockRowView: View {
     
     private var directionText: String {
         switch symbol.priceDirection {
-        case .up: return String(localized: "Up", bundle: .module)
-        case .down: return String(localized: "Down", bundle: .module)
-        case .unchanged: return String(localized: "Hold", bundle: .module)
+        case .up: return String(localized: "stock.up", defaultValue: "Up", bundle: .module)
+        case .down: return String(localized: "stock.down", defaultValue: "Down", bundle: .module)
+        case .unchanged: return String(localized: "stock.hold", defaultValue: "Hold", bundle: .module)
         }
     }
     

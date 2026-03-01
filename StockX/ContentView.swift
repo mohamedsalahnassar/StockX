@@ -37,7 +37,7 @@ struct ContentView: View {
                     )
                     SymbolDetailView(viewModel: detailVM)
                 } else {
-                    Text("Symbol Not Found")
+                    Text(String(localized: "symbolNotFound", defaultValue: "Symbol Not Found"))
                 }
             }
         }
