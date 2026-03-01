@@ -10,15 +10,18 @@ import StockXCore
 
 public struct PriceFeedView: View {
     @Bindable var viewModel: PriceFeedViewModel
+    var animation: Namespace.ID
     let onSymbolTapped: (String) -> Void
     let onSettingsTapped: () -> Void
     
     public init(
         viewModel: PriceFeedViewModel,
+        animation: Namespace.ID,
         onSymbolTapped: @escaping (String) -> Void,
         onSettingsTapped: @escaping () -> Void
     ) {
         self.viewModel = viewModel
+        self.animation = animation
         self.onSymbolTapped = onSymbolTapped
         self.onSettingsTapped = onSettingsTapped
     }
@@ -38,6 +41,7 @@ public struct PriceFeedView: View {
                         StockRowView(symbol: symbol) {
                             onSymbolTapped(symbol.id)
                         }
+                        .matchedTransitionSource(id: symbol.id, in: animation)
                     }
                 }
                 .padding(.horizontal)

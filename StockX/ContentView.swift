@@ -17,11 +17,13 @@ struct ContentView: View {
     @State private var navigationPath = NavigationPath()
     @State private var isSettingsPresented = false
     @State private var updateInterval: TimeInterval = 2.0
+    @Namespace private var animation
     
     var body: some View {
         NavigationStack(path: $navigationPath) {
             PriceFeedView(
                 viewModel: feedViewModel,
+                animation: animation,
                 onSymbolTapped: { symbolId in
                     navigationPath.append(symbolId)
                 },
@@ -36,6 +38,7 @@ struct ContentView: View {
                         pricePublisher: feedService.priceUpdatePublisher
                     )
                     SymbolDetailView(viewModel: detailVM)
+                        .navigationTransition(.zoom(sourceID: symbolId, in: animation))
                 } else {
                     Text(String(localized: "symbolNotFound", defaultValue: "Symbol Not Found"))
                 }
