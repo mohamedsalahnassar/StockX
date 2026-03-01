@@ -74,6 +74,7 @@ public struct PriceFeedView: View {
                             .font(.system(size: 20))
                             .foregroundColor(.secondary)
                     }
+                    .accessibilityIdentifier("settings_gear_button")
                 }
             }
             #else
@@ -96,6 +97,7 @@ public struct PriceFeedView: View {
                             .font(.system(size: 20))
                             .foregroundColor(.secondary)
                     }
+                    .accessibilityIdentifier("settings_gear_button")
                 }
             }
             #endif

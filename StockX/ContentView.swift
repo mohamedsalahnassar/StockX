@@ -52,6 +52,7 @@ struct ContentView: View {
                             Button("Done") {
                                 isSettingsPresented = false
                             }
+                            .accessibilityIdentifier("settings_done_button")
                         }
                     }
             }

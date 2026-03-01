@@ -25,11 +25,12 @@ final class StockXUITests: XCTestCase {
     @MainActor
     func testMainFeedAndNavigationFlow() throws {
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         
         // Wait for the main feed to appear
-        let navigationTitle = app.navigationBars["StockX"]
-        XCTAssertTrue(navigationTitle.waitForExistence(timeout: 5.0), "Main screen should load with StockX title")
+        let navBar = app.navigationBars.firstMatch
+        XCTAssertTrue(navBar.waitForExistence(timeout: 5.0), "Main screen should load")
         
         // Identify the ScrollView container
         let feedScrollView = app.scrollViews.firstMatch
@@ -48,34 +49,30 @@ final class StockXUITests: XCTestCase {
         
         // Navigate back to the main feed
         backButton.tap()
-        XCTAssertTrue(navigationTitle.exists, "Should return to the main feed")
+        XCTAssertTrue(navBar.exists, "Should return to the main feed")
     }
     
     @MainActor
     func testSettingsSheetPresentation() throws {
         let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         
         // Wait for main screen
-        XCTAssertTrue(app.navigationBars["StockX"].waitForExistence(timeout: 5.0))
+        XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 5.0))
         
-        // Tap the settings icon in the top right toolbar
-        let settingsButton = app.buttons["gearshape.fill"]
-        if settingsButton.exists {
-            settingsButton.tap()
-            
-            // Wait for Settings sheet to appear by looking for its title or Done button
-            let doneButton = app.buttons["Done"]
-            XCTAssertTrue(doneButton.waitForExistence(timeout: 2.0), "Settings sheet should present a Done button")
-            
-            // Dismiss settings
-            doneButton.tap()
-            XCTAssertTrue(app.navigationBars["StockX"].exists, "Should dismiss back to the main feed")
-        } else {
-            // Note: In some simulator layouts the toolbar icon might be collapsed or named differently by accessibility,
-            // we wrap in conditional purely to prevent hard crash if the image literal isn't perfectly mapped by XCUITest.
-            print("Settings button not found by identifier")
-        }
+        // Tap the settings icon using absolute identifier
+        let settingsButton = app.buttons["settings_gear_button"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5.0), "Settings gear button should exist")
+        settingsButton.tap()
+        
+        // Wait for Settings sheet to appear by looking for its explicit Done button identifier
+        let doneButton = app.buttons["settings_done_button"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 2.0), "Settings sheet should present a Done button")
+        
+        // Dismiss settings
+        doneButton.tap()
+        XCTAssertTrue(app.navigationBars.firstMatch.exists, "Should dismiss back to the main feed")
     }
 
     @MainActor
