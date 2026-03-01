@@ -30,12 +30,33 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		AA3DF17E2F53DEC700C8D400 /* StockX.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = StockX.xctestplan; sourceTree = "<group>"; };
 		AA568F082F52D9090023A510 /* StockX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockX.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA568F172F52D90B0023A510 /* StockXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StockXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA568F212F52D90B0023A510 /* StockXUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StockXUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AA3DF1912F53E39F00C8D400 /* Exceptions for "Packages" folder in "StockX" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				StockXCore,
+				StockXNetworking,
+				StockXUI,
+			);
+			target = AA568F072F52D9090023A510 /* StockX */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		AA3DF1902F53E39E00C8D400 /* Packages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA3DF1912F53E39F00C8D400 /* Exceptions for "Packages" folder in "StockX" target */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
 		AA568F0A2F52D9090023A510 /* StockX */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = StockX;
@@ -85,6 +106,8 @@
 			isa = PBXGroup;
 			children = (
 				AA568F0A2F52D9090023A510 /* StockX */,
+				AA3DF1902F53E39E00C8D400 /* Packages */,
+				AA3DF17E2F53DEC700C8D400 /* StockX.xctestplan */,
 				AA568F1A2F52D90B0023A510 /* StockXTests */,
 				AA568F242F52D90B0023A510 /* StockXUITests */,
 				AA568F092F52D9090023A510 /* Products */,
@@ -117,6 +140,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				AA3DF1902F53E39E00C8D400 /* Packages */,
 				AA568F0A2F52D9090023A510 /* StockX */,
 			);
 			name = StockX;
@@ -204,6 +228,7 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
 			);
 			mainGroup = AA568EFF2F52D9090023A510;
 			minimizedProjectReferenceProxies = 1;
@@ -417,13 +442,7 @@
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleURLTypes = (
-					{
-						CFBundleURLSchemes = (
-							stockx,
-						);
-					},
-				);
+				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -456,13 +475,7 @@
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleURLTypes = (
-					{
-						CFBundleURLSchemes = (
-							stockx,
-						);
-					},
-				);
+				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -493,13 +506,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleURLTypes = (
-					{
-						CFBundleURLSchemes = (
-							stockx,
-						);
-					},
-				);
+				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.StockXTests;
@@ -522,13 +529,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleURLTypes = (
-					{
-						CFBundleURLSchemes = (
-							stockx,
-						);
-					},
-				);
+				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.StockXTests;
@@ -550,13 +551,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleURLTypes = (
-					{
-						CFBundleURLSchemes = (
-							stockx,
-						);
-					},
-				);
+				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.StockXUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -577,13 +572,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = Z46PAR97LP;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleURLTypes = (
-					{
-						CFBundleURLSchemes = (
-							stockx,
-						);
-					},
-				);
+				INFOPLIST_KEY_CFBundleURLTypes = "{\n    CFBundleURLSchemes =     (\n        stockx\n    );\n}";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.StockXUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";

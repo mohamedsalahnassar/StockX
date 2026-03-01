@@ -1,8 +1,8 @@
 //
 //  StockRowView.swift
-//  StockXUI
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import SwiftUI
@@ -89,9 +89,9 @@ public struct StockRowView: View {
     
     private var directionText: String {
         switch symbol.priceDirection {
-        case .up: return "Up"
-        case .down: return "Down"
-        case .unchanged: return "Hold"
+        case .up: return String(localized: "Up", bundle: .module)
+        case .down: return String(localized: "Down", bundle: .module)
+        case .unchanged: return String(localized: "Hold", bundle: .module)
         }
     }
     

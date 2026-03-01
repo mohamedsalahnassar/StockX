@@ -1,0 +1,44 @@
+{
+  "configurations" : [
+    {
+      "id" : "716B577D-7686-473A-8786-F371149F1110",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:StockX.xcodeproj",
+      "identifier" : "AA568F072F52D9090023A510",
+      "name" : "StockX"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "selectedTags" : {
+        "includeXCTests" : true
+      },
+      "target" : {
+        "containerPath" : "container:StockX.xcodeproj",
+        "identifier" : "AA568F162F52D90B0023A510",
+        "name" : "StockXTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "selectedTags" : {
+        "includeXCTests" : true
+      },
+      "target" : {
+        "containerPath" : "container:StockX.xcodeproj",
+        "identifier" : "AA568F202F52D90B0023A510",
+        "name" : "StockXUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

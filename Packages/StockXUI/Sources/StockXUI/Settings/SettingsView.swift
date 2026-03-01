@@ -1,8 +1,8 @@
 //
 //  SettingsView.swift
-//  StockXUI
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import SwiftUI
@@ -21,41 +21,67 @@ public struct SettingsView: View {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        Text("Update Frequency")
+                        Text("Update Frequency", bundle: .module)
                         Spacer()
-                        Text(String(format: "%.1f sec", updateInterval))
+                        Text("\(updateInterval, specifier: "%.1f") ") + Text("sec", bundle: .module)
                             .foregroundColor(.secondary)
                             .monospacedDigit()
                     }
                     
                     Slider(value: $updateInterval, in: 0.5...5.0, step: 0.5) {
-                        Text("Interval")
+                        Text("Interval", bundle: .module)
                     } minimumValueLabel: {
-                        Text("0.5s")
+                        Text("0.5s", bundle: .module)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     } maximumValueLabel: {
-                        Text("5.0s")
+                        Text("5.0s", bundle: .module)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Feed Configuration")
+                Text("Feed Configuration", bundle: .module)
             } footer: {
-                Text("Controls how often random mock price payloads are generated and sent to the Postman Echo WebSocket server.")
+                Text("Controls how often random mock price payloads are generated and sent to the Postman Echo WebSocket server.", bundle: .module)
             }
             
             Section {
-                LabeledContent("Version", value: "1.0.0 (Phase 5)")
-                LabeledContent("Framework", value: "SwiftUI iOS 18 + Swift 6")
-                LabeledContent("Architecture", value: "MVVM / SPM Modules")
+                LabeledContent {
+                    Text("1.0.0 (Phase 5)", bundle: .module)
+                } label: { Text("Version", bundle: .module) }
+                
+                LabeledContent {
+                    Text("SwiftUI iOS 18 + Swift 6", bundle: .module)
+                } label: { Text("Framework", bundle: .module) }
+                
+                LabeledContent {
+                    Text("MVVM / SPM Modules", bundle: .module)
+                } label: { Text("Architecture", bundle: .module) }
+                
             } header: {
-                Text("About")
+                Text("About", bundle: .module)
+            }
+            
+            Section {
+                Button(action: {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }) {
+                    LabeledContent {
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    } label: {
+                        Text("Language", bundle: .module)
+                            .foregroundColor(.primary)
+                    }
+                }
             }
         }
-        .navigationTitle("Settings")
+        .navigationTitle(Text("Settings", bundle: .module))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
