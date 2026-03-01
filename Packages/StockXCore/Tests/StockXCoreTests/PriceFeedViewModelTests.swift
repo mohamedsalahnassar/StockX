@@ -46,4 +46,86 @@ struct PriceFeedViewModelTests {
         #expect(viewModel.symbols[0].priceDirection == .up, "The price direction should be marked as up.")
         #expect(viewModel.symbols[0].currentPrice == newHighestPrice)
     }
+    
+    @Test("Intents correctly trigger callbacks and update active state")
+    func testFeedIntents() {
+        let repo = MockStockRepository()
+        let initialStocks = repo.getInitialStocks()
+        
+        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
+        let stateSubject = CurrentValueSubject<ConnectionState, Never>(.disconnected)
+        
+        var startCount = 0
+        var stopCount = 0
+        
+        let viewModel = PriceFeedViewModel(
+            initialSymbols: initialStocks,
+            pricePublisher: priceSubject.eraseToAnyPublisher(),
+            connectionStatePublisher: stateSubject.eraseToAnyPublisher(),
+            startAction: { startCount += 1 },
+            stopAction: { stopCount += 1 }
+        )
+        
+        // Initial state
+        #expect(viewModel.isFeedActive == false)
+        
+        // Start intent
+        viewModel.startFeed()
+        #expect(viewModel.isFeedActive == true)
+        #expect(startCount == 1)
+        #expect(stopCount == 0)
+        
+        // Calling start again shouldn't do anything
+        viewModel.startFeed()
+        #expect(viewModel.isFeedActive == true)
+        #expect(startCount == 1) // still 1
+        
+        // Stop intent
+        viewModel.stopFeed()
+        #expect(viewModel.isFeedActive == false)
+        #expect(startCount == 1)
+        #expect(stopCount == 1)
+        
+        // Calling stop again shouldn't do anything
+        viewModel.stopFeed()
+        #expect(viewModel.isFeedActive == false)
+        #expect(stopCount == 1) // still 1
+        
+        // Toggle intent
+        viewModel.toggleFeed()
+        #expect(viewModel.isFeedActive == true)
+        #expect(startCount == 2)
+        
+        viewModel.toggleFeed()
+        #expect(viewModel.isFeedActive == false)
+        #expect(stopCount == 2)
+    }
+    
+    @Test("Feed active state automatically resets when disconnected")
+    func testDisconnectResetsActiveState() {
+        let repo = MockStockRepository()
+        let initialStocks = repo.getInitialStocks()
+        
+        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
+        let stateSubject = CurrentValueSubject<ConnectionState, Never>(.disconnected)
+        
+        let viewModel = PriceFeedViewModel(
+            initialSymbols: initialStocks,
+            pricePublisher: priceSubject.eraseToAnyPublisher(),
+            connectionStatePublisher: stateSubject.eraseToAnyPublisher(),
+            startAction: {},
+            stopAction: {}
+        )
+        
+        // Simulate connecting and turning feed active
+        stateSubject.send(.connected)
+        viewModel.startFeed()
+        #expect(viewModel.isFeedActive == true)
+        
+        // Simulate sudden disconnection from socket
+        stateSubject.send(.disconnected)
+        
+        // The View Model should automatically toggle feed active to false
+        #expect(viewModel.isFeedActive == false)
+    }
 }

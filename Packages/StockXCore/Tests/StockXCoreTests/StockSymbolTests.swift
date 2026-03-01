@@ -60,4 +60,16 @@ struct StockSymbolTests {
         #expect(decoded.price == 150.0)
         #expect(decoded.timestamp == Date(timeIntervalSince1970: 1000))
     }
+    
+    @Test("StockSymbol initializers properly assign properties and defaults")
+    func testStockSymbolInitializers() {
+        let symbol1 = StockSymbol(id: "TEST", name: "Test Corp", description: "A test stock", currentPrice: 50.0)
+        
+        #expect(symbol1.id == "TEST")
+        #expect(symbol1.name == "Test Corp")
+        #expect(symbol1.description == "A test stock")
+        #expect(symbol1.currentPrice == 50.0)
+        #expect(symbol1.previousPrice == 50.0)
+        #expect(symbol1.priceDirection == .unchanged)
+    }
 }
