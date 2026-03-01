@@ -1,12 +1,13 @@
 //
 //  URLSessionWebSocketClient.swift
-//  StockXNetworking
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import Combine
 import Foundation
+import StockXCore
 
 /// A concrete implementation of `WebSocketClient` backed by `URLSessionWebSocketTask`.
 public final class URLSessionWebSocketClient: WebSocketClient, @unchecked Sendable {

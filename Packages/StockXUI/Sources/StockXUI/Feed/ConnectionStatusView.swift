@@ -1,20 +1,20 @@
 //
 //  ConnectionStatusView.swift
-//  StockXUI
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import SwiftUI
 import StockXCore
 
 public struct ConnectionStatusView: View {
-    let stateString: String
+    let state: ConnectionState
     
     @State private var isPulsing = false
     
-    public init(stateString: String) {
-        self.stateString = stateString
+    public init(state: ConnectionState) {
+        self.state = state
     }
     
     public var body: some View {
@@ -25,7 +25,7 @@ public struct ConnectionStatusView: View {
                 .shadow(color: statusColor.opacity(0.5), radius: isPulsing ? 4 : 0)
                 .scaleEffect(isPulsing ? 1.2 : 1.0)
             
-            Text(stateString)
+            Text(LocalizedStringKey(state.rawValue), bundle: .module)
                 .font(.system(size: 14, weight: .medium, design: .rounded))
                 .foregroundColor(statusColor)
                 .lineLimit(1)
@@ -34,28 +34,27 @@ public struct ConnectionStatusView: View {
         .padding(.vertical, 6)
         .background(.ultraThinMaterial, in: Capsule())
         .fixedSize(horizontal: true, vertical: false)
-        .onChange(of: stateString, initial: true) { _, newValue in
-            withAnimation(newValue == "Connected" ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default) {
-                isPulsing = (newValue == "Connected")
+        .onChange(of: state, initial: true) { _, newValue in
+            withAnimation(newValue == .connected ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default) {
+                isPulsing = (newValue == .connected)
             }
         }
     }
     
     private var statusColor: Color {
-        switch stateString {
-        case "Connected": return .green
-        case "Connecting": return .orange
-        case "Disconnected": return .red
-        default: return .secondary
+        switch state {
+        case .connected: return .green
+        case .connecting: return .orange
+        case .disconnected: return .red
         }
     }
 }
 
 #Preview {
     VStack(spacing: 20) {
-        ConnectionStatusView(stateString: "Connected")
-        ConnectionStatusView(stateString: "Connecting")
-        ConnectionStatusView(stateString: "Disconnected")
+        ConnectionStatusView(state: .connected)
+        ConnectionStatusView(state: .connecting)
+        ConnectionStatusView(state: .disconnected)
     }
     .padding()
     .background(Color.black.opacity(0.8))

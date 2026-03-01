@@ -2,7 +2,7 @@
 //  StockXApp.swift
 //  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import SwiftUI
@@ -31,13 +31,7 @@ struct StockXApp: App {
         let vm = PriceFeedViewModel(
             initialSymbols: initialStocks,
             pricePublisher: service.priceUpdatePublisher,
-            connectionStatePublisher: service.connectionStatePublisher.map {
-                switch $0 {
-                case .connected: return "Connected"
-                case .connecting: return "Connecting"
-                case .disconnected: return "Disconnected"
-                }
-            }.eraseToAnyPublisher(),
+            connectionStatePublisher: service.connectionStatePublisher,
             startAction: { service.start() },
             stopAction: { service.stop() }
         )

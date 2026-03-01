@@ -1,8 +1,8 @@
 //
 //  PriceFeedView.swift
-//  StockXUI
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import SwiftUI
@@ -53,7 +53,7 @@ public struct PriceFeedView: View {
         .toolbar {
             #if os(iOS)
             ToolbarItem(placement: .topBarLeading) {
-                ConnectionStatusView(stateString: viewModel.connectionState)
+                ConnectionStatusView(state: viewModel.connectionState)
             }
             
             ToolbarItem(placement: .topBarTrailing) {
@@ -75,7 +75,7 @@ public struct PriceFeedView: View {
             }
             #else
             ToolbarItem(placement: .automatic) {
-                ConnectionStatusView(stateString: viewModel.connectionState)
+                ConnectionStatusView(state: viewModel.connectionState)
             }
             
             ToolbarItem(placement: .primaryAction) {

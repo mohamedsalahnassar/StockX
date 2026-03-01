@@ -1,8 +1,8 @@
 //
 //  PriceFeedViewModel.swift
-//  StockXCore
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import Combine
@@ -19,14 +19,14 @@ public final class PriceFeedViewModel {
     // In a real larger app we'd inject protocols, but here we can accept Combine publishers
     // to keep things neat and decoupled while adhering to the coding challenge
     private let pricePublisher: AnyPublisher<PriceUpdate, Never>
-    private let connectionStatePublisher: AnyPublisher<String, Never> 
+    private let connectionStatePublisher: AnyPublisher<ConnectionState, Never> 
     
     // Injected service reference, using `Any` internally so Core doesn't strictly depend on Networking concrete types,
     // though in this SPM setup Core is independent. We will inject the publishers upon init.
     // To keep it simple based on the challenge constraints, we'll design this to take publishers.
     
     public private(set) var symbols: [StockSymbol] = []
-    public private(set) var connectionState: String = "Disconnected" // Store as string for UI simplicity
+    public private(set) var connectionState: ConnectionState = .disconnected
     public private(set) var isFeedActive = false
     
     private var cancellables = Set<AnyCancellable>()
@@ -39,7 +39,7 @@ public final class PriceFeedViewModel {
     public init(
         initialSymbols: [StockSymbol],
         pricePublisher: AnyPublisher<PriceUpdate, Never>,
-        connectionStatePublisher: AnyPublisher<String, Never>,
+        connectionStatePublisher: AnyPublisher<ConnectionState, Never>,
         startAction: @escaping () -> Void,
         stopAction: @escaping () -> Void
     ) {
@@ -55,13 +55,13 @@ public final class PriceFeedViewModel {
     private func setupBindings() {
         // Observe connection state
         connectionStatePublisher
-            .sink { [weak self] stateString in
+            .sink { [weak self] state in
                 guard let self = self else { return }
-                self.connectionState = stateString
-                self.isConnected = (stateString == "Connected")
+                self.connectionState = state
+                self.isConnected = (state == .connected)
                 
                 // Keep the toggle synced with the underlying socket state
-                if stateString == "Disconnected" {
+                if state == .disconnected {
                     self.isFeedActive = false
                 }
             }

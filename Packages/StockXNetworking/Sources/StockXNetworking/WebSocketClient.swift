@@ -1,18 +1,14 @@
 //
 //  WebSocketClient.swift
-//  StockXNetworking
+//  StockX
 //
-//  Created by Mohamed Nassar.
+//  Created by Mohamed Nassar on 28/02/2026.
 //
 
 import Combine
 import Foundation
 
-public enum ConnectionState: Sendable, Equatable {
-    case disconnected
-    case connecting
-    case connected
-}
+import StockXCore
 
 /// A protocol defining the interface for a WebSocket client.
 public protocol WebSocketClient: Sendable {
