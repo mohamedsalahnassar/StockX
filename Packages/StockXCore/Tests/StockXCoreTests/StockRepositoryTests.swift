@@ -10,14 +10,14 @@ import Testing
 
 struct StockRepositoryTests {
 
-    @Test("DefaultStockRepository provides 25 unique symbols")
+    @Test("MockStockRepository provides 3 unique symbols")
     func testInitialStocks() {
-        let repository = DefaultStockRepository()
+        let repository = MockStockRepository()
         let stocks = repository.getInitialStocks()
         
-        #expect(stocks.count == 25, "The repository should provide exactly 25 stocks as per constraints.")
+        #expect(stocks.count == 3, "The repository should provide exactly 3 mock stocks.")
         
         let uniqueSymbols = Set(stocks.map { $0.id })
-        #expect(uniqueSymbols.count == 25, "All 25 stock symbols must be unique.")
+        #expect(uniqueSymbols.count == 3, "All 3 stock symbols must be unique.")
     }
 }

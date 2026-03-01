@@ -11,13 +11,22 @@ import Foundation
 @testable import StockXNetworking
 @testable import StockXCore
 
+struct MockStockRepository: StockRepository {
+    func getInitialStocks() -> [StockSymbol] {
+        return [
+            StockSymbol(id: "AAPL", name: "Apple", description: "Desc", currentPrice: 100.0)
+        ]
+    }
+}
+
 @MainActor
 struct PriceFeedServiceTests {
 
     @Test("Service starts connection and begins dispatching generated updates")
     func testServiceStartAndPublish() async throws {
         let mockClient = MockWebSocketClient()
-        let service = PriceFeedService(webSocketClient: mockClient)
+        let mockRepo = MockStockRepository()
+        let service = PriceFeedService(webSocketClient: mockClient, repository: mockRepo)
         // lower interval to make test run fast
         service.updateInterval = 0.01 
         

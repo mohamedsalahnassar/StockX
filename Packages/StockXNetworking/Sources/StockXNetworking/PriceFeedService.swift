@@ -14,10 +14,8 @@ import StockXCore
 @MainActor
 public final class PriceFeedService {
     
-    /// Shared singleton instance available for use across the app.
-    public static let shared = PriceFeedService()
-    
     private let webSocketClient: any WebSocketClient
+    private let repository: any StockRepository
     private var feedTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     
@@ -40,17 +38,19 @@ public final class PriceFeedService {
     }
     
     /// Dependency injection initializer for testing
-    public init(webSocketClient: any WebSocketClient) {
+    public init(webSocketClient: any WebSocketClient, repository: any StockRepository) {
         self.webSocketClient = webSocketClient
+        self.repository = repository
         setupBindings()
     }
     
     /// Default initializer hitting the postman echo server via `URLSessionWebSocketClient`
-    private init() {
+    public init(repository: any StockRepository) {
         guard let url = URL(string: "wss://ws.postman-echo.com/raw") else {
             fatalError("Invalid URL for WebSocket server.")
         }
         self.webSocketClient = URLSessionWebSocketClient(url: url)
+        self.repository = repository
         setupBindings()
     }
     
@@ -105,8 +105,7 @@ public final class PriceFeedService {
     /// Simulates stock prices natively fetching the initial list from the repository,
     /// and periodically sending random drift over the socket to simulate the feed
     private func simulateAndSendFeed() async {
-        let repo = DefaultStockRepository()
-        var currentPrices = repo.getInitialStocks().reduce(into: [String: Double]()) { dict, stock in
+        var currentPrices = repository.getInitialStocks().reduce(into: [String: Double]()) { dict, stock in
             dict[stock.id] = stock.currentPrice
         }
         

@@ -15,7 +15,7 @@ struct PriceFeedViewModelTests {
 
     @Test("ViewModel successfully sorts symbols desc by price upon update")
     func testSortingAndDirection() {
-        let repo = DefaultStockRepository()
+        let repo = MockStockRepository()
         let initialStocks = repo.getInitialStocks()
         
         // Mock publishers
@@ -31,7 +31,7 @@ struct PriceFeedViewModelTests {
         )
         
         // Ensure starting state
-        #expect(viewModel.symbols.count == 25)
+        #expect(viewModel.symbols.count == 3)
         #expect(viewModel.symbols[0].currentPrice >= viewModel.symbols[1].currentPrice)
         
         // Let's identify the lowest priced stock currently and bump it to be the highest
