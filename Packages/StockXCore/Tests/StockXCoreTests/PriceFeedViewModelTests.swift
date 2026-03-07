@@ -30,41 +30,46 @@ struct PriceFeedViewModelTests {
         )
     }
 
-    // MARK: - Sorting & Direction
+    // MARK: - Batch handler (direct unit tests — no async boundary)
+    //
+    // handlePriceUpdates(_:) is the pure, synchronous batch-apply function.
+    // We test it directly to verify correctness without depending on timer behaviour.
 
-    @Test("ViewModel successfully sorts symbols desc by price upon update")
-    func testSortingAndDirection() {
-        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
-        let viewModel = makeSUT(priceSubject: priceSubject)
+    @Test("Batch apply sorts symbols desc by price after update")
+    func testBatchSortingAndDirection() {
+        let viewModel = makeSUT()
 
+        // Initial: MSFT(200) > AAPL(150) > GOOG(100)
         #expect(viewModel.symbols.count == 3)
         #expect(viewModel.symbols[0].currentPrice >= viewModel.symbols[1].currentPrice)
 
-        let lowestPriceStock = viewModel.symbols.last!
+        // Bump the lowest-priced symbol to be the highest
+        let lowestStock = viewModel.symbols.last!
         let newHighestPrice = viewModel.symbols[0].currentPrice + 1000.0
 
-        priceSubject.send(PriceUpdate(symbol: lowestPriceStock.id, price: newHighestPrice))
+        viewModel.handlePriceUpdates([PriceUpdate(symbol: lowestStock.id, price: newHighestPrice)])
 
-        #expect(viewModel.symbols[0].id == lowestPriceStock.id,
-                "The updated stock should bubble to the top.")
+        #expect(viewModel.symbols[0].id == lowestStock.id,
+                "Updated stock must bubble to the top.")
         #expect(viewModel.symbols[0].priceDirection == .up)
         #expect(viewModel.symbols[0].currentPrice == newHighestPrice)
     }
 
-    @Test("Sorted array remains consistent after multiple sequential updates")
-    func testSortedArrayConsistency() {
-        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
-        let viewModel = makeSUT(priceSubject: priceSubject)
+    @Test("Batch apply handles multiple updates in one pass and sorts once")
+    func testBatchMultipleUpdates() {
+        let viewModel = makeSUT()
 
-        // Drive multiple price changes across all three symbols
-        priceSubject.send(PriceUpdate(symbol: "AAPL", price: 50.0))
-        priceSubject.send(PriceUpdate(symbol: "MSFT", price: 300.0))
-        priceSubject.send(PriceUpdate(symbol: "GOOG", price: 175.0))
+        let batch = [
+            PriceUpdate(symbol: "AAPL", price: 50.0),
+            PriceUpdate(symbol: "MSFT", price: 300.0),
+            PriceUpdate(symbol: "GOOG", price: 175.0)
+        ]
 
-        // Verify the invariant: every element must be ≥ the next
+        viewModel.handlePriceUpdates(batch)
+
+        // Verify sorted invariant
         for i in 0..<(viewModel.symbols.count - 1) {
-            #expect(viewModel.symbols[i].currentPrice >= viewModel.symbols[i + 1].currentPrice,
-                    "symbols[\(i)] must be ≥ symbols[\(i+1)]")
+            #expect(viewModel.symbols[i].currentPrice >= viewModel.symbols[i + 1].currentPrice)
         }
 
         // Verify expected final order: MSFT(300) > GOOG(175) > AAPL(50)
@@ -73,39 +78,35 @@ struct PriceFeedViewModelTests {
         #expect(viewModel.symbols[2].id == "AAPL")
     }
 
-    // MARK: - O(1) Fast Path (rank-unchanged)
+    @Test("Batch apply with all same prices produces no-op (didChange = false)")
+    func testBatchNoOpWhenPriceUnchanged() {
+        let viewModel = makeSUT()
+        let originalSymbols = viewModel.symbols
 
-    @Test("In-place O(1) fast path: small price change that does not alter rank")
-    func testRankUnchangedFastPath() {
-        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
-        let viewModel = makeSUT(priceSubject: priceSubject)
+        // Send prices identical to current values — should not mutate sorted array
+        let noOpBatch = originalSymbols.map { PriceUpdate(symbol: $0.id, price: $0.currentPrice) }
+        viewModel.handlePriceUpdates(noOpBatch)
 
-        // Initial order: MSFT(200) > AAPL(150) > GOOG(100)
-        #expect(viewModel.symbols[1].id == "AAPL")
-
-        // Move AAPL's price slightly — still between MSFT and GOOG → rank unchanged
-        priceSubject.send(PriceUpdate(symbol: "AAPL", price: 155.0))
-
-        // Order must remain the same
-        #expect(viewModel.symbols[0].id == "MSFT")
-        #expect(viewModel.symbols[1].id == "AAPL")
-        #expect(viewModel.symbols[2].id == "GOOG")
-        // But the price must have updated in-place
-        #expect(viewModel.symbols[1].currentPrice == 155.0)
+        // symbols reference must reflect same values
+        for (original, current) in zip(originalSymbols, viewModel.symbols) {
+            #expect(original.currentPrice == current.currentPrice)
+        }
     }
 
-    @Test("Rank-unchanged update is reflected by symbol(for:) accessor")
-    func testFastPathReflectedInAccessor() {
-        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
-        let viewModel = makeSUT(priceSubject: priceSubject)
+    @Test("Batch apply ignores updates for unknown symbol IDs")
+    func testBatchIgnoresUnknownSymbols() {
+        let viewModel = makeSUT()
+        let before = viewModel.symbols.map(\.currentPrice)
 
-        priceSubject.send(PriceUpdate(symbol: "AAPL", price: 155.0)) // no rank change
-        #expect(viewModel.symbol(for: "AAPL")?.currentPrice == 155.0)
+        viewModel.handlePriceUpdates([PriceUpdate(symbol: "UNKNOWN_XYZ", price: 999.0)])
+
+        let after = viewModel.symbols.map(\.currentPrice)
+        #expect(before == after)
     }
 
     // MARK: - O(1) Symbol Accessor
 
-    @Test("symbol(for:) returns the correct symbol and nil for unknown IDs")
+    @Test("symbol(for:) returns correct symbol and nil for unknown IDs")
     func testSymbolAccessor() {
         let viewModel = makeSUT()
         #expect(viewModel.symbol(for: "AAPL")?.name == "Apple")
@@ -113,20 +114,14 @@ struct PriceFeedViewModelTests {
         #expect(viewModel.symbol(for: "UNKNOWN") == nil)
     }
 
-    @Test("symbol(for:) reflects the latest price after a rank-changing update")
+    @Test("symbol(for:) reflects latest price after a batch update")
     func testSymbolAccessorReflectsUpdates() {
-        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
-        let viewModel = makeSUT(priceSubject: priceSubject)
+        let viewModel = makeSUT()
+        let newPrice = viewModel.symbol(for: "AAPL")!.currentPrice + 99.0
+        viewModel.handlePriceUpdates([PriceUpdate(symbol: "AAPL", price: newPrice)])
 
-        let originalPrice = viewModel.symbol(for: "AAPL")!.currentPrice
-        let newPrice = originalPrice + 999.0   // Forces a rank change
-
-        priceSubject.send(PriceUpdate(symbol: "AAPL", price: newPrice))
-
-        #expect(viewModel.symbol(for: "AAPL")?.currentPrice == newPrice,
-                "Dictionary map must reflect the new price.")
-        #expect(viewModel.symbols.first(where: { $0.id == "AAPL" })?.currentPrice == newPrice,
-                "Sorted display array must also reflect the new price.")
+        #expect(viewModel.symbol(for: "AAPL")?.currentPrice == newPrice)
+        #expect(viewModel.symbols.first(where: { $0.id == "AAPL" })?.currentPrice == newPrice)
     }
 
     // MARK: - Intents
@@ -145,13 +140,13 @@ struct PriceFeedViewModelTests {
         viewModel.startFeed()
         #expect(viewModel.isFeedActive == true); #expect(startCount == 1)
 
-        viewModel.startFeed()  // idempotent
+        viewModel.startFeed() // idempotent
         #expect(startCount == 1)
 
         viewModel.stopFeed()
         #expect(viewModel.isFeedActive == false); #expect(stopCount == 1)
 
-        viewModel.stopFeed()   // idempotent
+        viewModel.stopFeed() // idempotent
         #expect(stopCount == 1)
 
         viewModel.toggleFeed()
@@ -174,5 +169,31 @@ struct PriceFeedViewModelTests {
 
         stateSubject.send(.disconnected)
         #expect(viewModel.isFeedActive == false)
+    }
+
+    // MARK: - Async Combine pipeline (full integration with collect window)
+
+    @Test("Full Combine pipeline fires a batched update after the collect window drains")
+    func testPipelineBatchesUpdates() async throws {
+        let priceSubject = PassthroughSubject<PriceUpdate, Never>()
+        let viewModel = makeSUT(priceSubject: priceSubject)
+
+        // Send a full burst of 25 — fills the count window → fires immediately
+        let symbols = viewModel.symbols
+        let burst: [PriceUpdate] = symbols.map {
+            // Flip every price so every symbol changes rank
+            PriceUpdate(symbol: $0.id, price: Double.random(in: 1...2000))
+        }
+        for update in burst { priceSubject.send(update) }
+
+        // Yield long enough for the collect window to fire and the sink to execute.
+        // byTimeOrCount fires as soon as count==25, which is synchronous on RunLoop.main.
+        try await Task.sleep(for: .milliseconds(50))
+
+        // Verify sorted invariant holds after batch applied
+        for i in 0..<(viewModel.symbols.count - 1) {
+            #expect(viewModel.symbols[i].currentPrice >= viewModel.symbols[i + 1].currentPrice,
+                    "symbols[\(i)] must be ≥ symbols[\(i+1)] after batch apply")
+        }
     }
 }

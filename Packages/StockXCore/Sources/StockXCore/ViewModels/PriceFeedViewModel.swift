@@ -11,38 +11,31 @@ import Observation
 
 /// The view model backing the main feed screen.
 ///
-/// **Two-structure design — why it's the simplest correct solution:**
+/// **Architecture — two structures, one batch pipeline:**
 ///
-/// We maintain exactly two data structures:
+///   1. `symbolsMap: [String: StockSymbol]` — the dictionary that is the single source of
+///      truth for all symbol data. Every price mutation is an O(1) keyed write.
+///      Also backs the public `symbol(for:)` O(1) accessor used by navigation.
 ///
-///   1. `symbolsMap: [String: StockSymbol]` — the authoritative store.
-///      Every price update is a single O(1) keyed write; the source of truth for
-///      `symbol(for:)` lookups from navigation.
+///   2. `symbols: [StockSymbol]` — the sorted display array consumed by SwiftUI's `ForEach`.
+///      It is rebuilt **at most once per collect window**, not once per incoming event.
 ///
-///   2. `symbols: [StockSymbol]` — the sorted display array consumed by SwiftUI's
-///      `ForEach`. Descending by `currentPrice`.
+/// **Why batching matters (the emit pattern):**
 ///
-/// **Why not three structures (dropping `indexMap`):**
-/// The previous design kept a third `indexMap: [String: Int]` to cache each symbol's
-/// array position, enabling O(1) rank-unchanged detection. That bought a minor win
-/// but added a second dictionary that had to be kept in sync on every rank change.
-/// For n = 25 symbols, `log₂(25) ≈ 5 comparisons`, so binary search by the symbol's
-/// **old price** (which we have for free before mutating) finds the slot in ≤5 steps —
-/// practically indistinguishable from O(1). The simpler design is preferred.
+///   `PriceFeedService` generates one `PriceUpdate` per symbol (n = 25) and sends them
+///   **individually** over the WebSocket. The echo server reflects each back separately,
+///   so the ViewModel receives 25 rapid-fire events per update interval.
 ///
-/// **Hot-path per price tick:**
+///   Without batching: up to 25 sort passes + 25 `@Observable` notifications → 25
+///   SwiftUI renders per window.
 ///
-///   • O(1)      — guard: symbol present in map, price actually changed
-///   • O(1)      — mutate `symbolsMap` by key
-///   • O(log n)  — binary-search for current slot using the OLD price
-///   • O(1)      — neighbour check: if rank unchanged, update in-place → done ← dominant case
-///   • O(log n)  — binary-search new insertion point (rank-changed path only)
-///   • O(n)      — array remove+insert shift (rank-changed path only; n ≤ 25 = ~25 copies)
+///   With batching (`.collect(.byTimeOrCount(…, 0.1s, 25))`):
+///     • All 25 mutations applied in one loop → 25 × O(1) = O(n) total dict writes
+///     • One full sort of n elements → O(n log n) exactly once per window
+///     • One `symbols` assignment → one `@Observable` notification → one SwiftUI render
 ///
-/// **Why a linked list doesn't help:**
-/// O(1) pointer-swap for remove/insert requires no memory shift, but SwiftUI's `ForEach`
-/// needs a `RandomAccessCollection`. Linearising the list to an array each render costs O(n)
-/// — the same as an array shift. No net gain.
+///   Net result per update interval: O(n) mutations + O(n log n) sort + 1 render,
+///   versus the unbatched O(n) × (O(log n) search + possible O(n) shift) + n renders.
 @MainActor
 @Observable
 public final class PriceFeedViewModel {
@@ -107,97 +100,51 @@ public final class PriceFeedViewModel {
             }
             .store(in: &cancellables)
 
+        // Collect rapid-fire individual PriceUpdate events into a window.
+        //
+        // .byTimeOrCount fires whichever comes first:
+        //   • After 100 ms  — catches any stragglers if the burst is smaller than maxCount
+        //   • After 25 items — fires immediately when a full symbol burst lands (n = 25)
+        //
+        // This collapses 25 individual sort+render cycles into one per update interval.
         pricePublisher
-            .sink { [weak self] update in
-                self?.handlePriceUpdate(update)
+            .collect(.byTimeOrCount(RunLoop.main, .milliseconds(100), 25))
+            .sink { [weak self] batch in
+                self?.handlePriceUpdates(batch)
             }
             .store(in: &cancellables)
     }
 
-    // MARK: - Price update hot path
+    // MARK: - Batch price update handler (hot path)
 
-    private func handlePriceUpdate(_ update: PriceUpdate) {
-        // O(1) — bail if symbol is unknown.
-        guard let existing = symbolsMap[update.symbol] else { return }
-
-        // O(1) — bail if price hasn't actually changed; no-op.
-        let oldPrice = existing.currentPrice
-        guard update.price != oldPrice else { return }
-
-        // O(1) — mutate the dictionary entry (source of truth).
-        symbolsMap[update.symbol]?.updatePrice(update.price)
-        guard let updated = symbolsMap[update.symbol] else { return }
-
-        // O(log n) — locate the symbol's current slot in the sorted array
-        // by binary-searching on its OLD price (captured above, before mutation).
-        // For n = 25: ≤ 5 comparisons — negligibly different from O(1) in practice.
-        guard let currentIndex = findSortedIndex(id: update.symbol, price: oldPrice) else { return }
-
-        // ─── Fast path — O(1): rank unchanged ────────────────────────────────
-        // Check whether the new price still satisfies the sorted invariant at
-        // the current slot (new price ≤ left neighbour AND ≥ right neighbour).
-        // This is the dominant case in a live feed: most ticks are tiny
-        // fluctuations that don't move a symbol's rank. Mutate in-place; done.
-        let leftBound  = currentIndex > 0                ? symbols[currentIndex - 1].currentPrice : Double.infinity
-        let rightBound = currentIndex < symbols.count - 1 ? symbols[currentIndex + 1].currentPrice : -Double.infinity
-
-        if updated.currentPrice <= leftBound && updated.currentPrice >= rightBound {
-            symbols[currentIndex] = updated
-            return
-        }
-
-        // ─── Slow path — O(log n) + O(n): rank changed ───────────────────────
-        // Remove from the current slot, binary-search the new insertion point,
-        // and insert. Paid only when the update genuinely moves a symbol's rank.
-        symbols.remove(at: currentIndex)
-        let newIndex = sortedInsertionIndex(for: updated.currentPrice)
-        symbols.insert(updated, at: newIndex)
-    }
-
-    // MARK: - Sorted-array helpers
-
-    /// Finds the index of a symbol by a combination of binary search on `price`
-    /// and a linear scan within any tied-price band. O(log n) amortised.
+    /// Applies a batch of price updates in one pass, then sorts once.
     ///
-    /// We search by OLD price (before the update) so the array is still in a
-    /// consistent state when we call this.
-    private func findSortedIndex(id: String, price: Double) -> Int? {
-        // Binary search in a descending array to find any element at `price`.
-        var low = 0, high = symbols.count - 1
-        while low <= high {
-            let mid = (low + high) / 2
-            let midPrice = symbols[mid].currentPrice
-            if midPrice == price {
-                // Found the price band. Scan left and right for the exact ID.
-                // Ties are rare in a real feed, so this branch is O(1) in practice.
-                var i = mid
-                while i >= 0 && symbols[i].currentPrice == price {
-                    if symbols[i].id == id { return i }
-                    i -= 1
-                }
-                i = mid + 1
-                while i < symbols.count && symbols[i].currentPrice == price {
-                    if symbols[i].id == id { return i }
-                    i += 1
-                }
-                return nil // shouldn't happen if map and array are in sync
-            } else if midPrice > price {
-                low = mid + 1
-            } else {
-                high = mid - 1
-            }
-        }
-        return nil
-    }
+    /// Complexity per batch:
+    ///   - O(k) mutations in `symbolsMap` where k = batch size (each mutation is O(1))
+    ///   - O(n log n) single sort of all n symbols after mutations are applied
+    ///   - 1 `@Observable` notification → 1 SwiftUI render
+    func handlePriceUpdates(_ batch: [PriceUpdate]) {
+        guard !batch.isEmpty else { return }
 
-    /// Binary search for the insertion index maintaining descending order. O(log n).
-    private func sortedInsertionIndex(for price: Double) -> Int {
-        var low = 0, high = symbols.count
-        while low < high {
-            let mid = (low + high) / 2
-            symbols[mid].currentPrice > price ? (low = mid + 1) : (high = mid)
+        var didChange = false
+
+        for update in batch {
+            // O(1) — skip unknown symbols.
+            guard symbolsMap[update.symbol] != nil else { continue }
+
+            // O(1) — skip no-op updates (same price).
+            guard symbolsMap[update.symbol]!.currentPrice != update.price else { continue }
+
+            // O(1) — mutate the dictionary entry.
+            symbolsMap[update.symbol]?.updatePrice(update.price)
+            didChange = true
         }
-        return low
+
+        // Only rebuild the display array if something actually changed.
+        // One O(n log n) sort for the entire batch — regardless of batch size.
+        if didChange {
+            symbols = symbolsMap.values.sorted { $0.currentPrice > $1.currentPrice }
+        }
     }
 
     // MARK: - Intents
