@@ -32,7 +32,8 @@ struct ContentView: View {
                 }
             )
             .navigationDestination(for: String.self) { symbolId in
-                if let symbol = feedViewModel.symbols.first(where: { $0.id == symbolId }) {
+                // O(1) dictionary lookup — no linear array scan
+                if let symbol = feedViewModel.symbol(for: symbolId) {
                     let detailVM = SymbolDetailViewModel(
                         symbol: symbol,
                         pricePublisher: feedService.priceUpdatePublisher
@@ -74,8 +75,8 @@ struct ContentView: View {
             return
         }
         
-        // Ensure the symbol exists
-        if feedViewModel.symbols.contains(where: { $0.id == symbolId }) {
+        // O(1) dictionary lookup — no linear array scan
+        if feedViewModel.symbol(for: symbolId) != nil {
             // Push to path if not already there, or reset path and push
             navigationPath = NavigationPath()
             navigationPath.append(symbolId)
