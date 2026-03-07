@@ -11,40 +11,45 @@ import Observation
 
 /// The view model backing the main feed screen.
 ///
-/// **Performance design — two layers of O(1) optimisation:**
+/// **Two-structure design — why it's the simplest correct solution:**
 ///
-/// **Layer 1 — O(1) lookup & mutation (dictionary)**
-/// `symbolsMap: [String: StockSymbol]` is the primary, authoritative store.
-/// Any price update is a single keyed subscript: O(1).
+/// We maintain exactly two data structures:
 ///
-/// **Layer 2 — O(1) sort maintenance (rank-unchanged fast path + index store)**
-/// The sorted display array `symbols` is derived from `symbolsMap` and kept in sync with two tricks:
+///   1. `symbolsMap: [String: StockSymbol]` — the authoritative store.
+///      Every price update is a single O(1) keyed write; the source of truth for
+///      `symbol(for:)` lookups from navigation.
 ///
-/// - `indexMap: [String: Int]` caches every symbol's current position in `symbols`, giving O(1)
-///   lookup for both the old array index (eliminates the former `firstIndex(where:)` O(n) scan)
-///   and for boundary-neighbour access.
+///   2. `symbols: [StockSymbol]` — the sorted display array consumed by SwiftUI's
+///      `ForEach`. Descending by `currentPrice`.
 ///
-/// - **Rank-unchanged fast path (O(1) — dominant case in a live feed):**
-///   Before touching the array, we check whether the new price still satisfies the sorted
-///   invariant at the symbol's current slot (new price ≤ left neighbour AND ≥ right neighbour).
-///   If so: mutate in-place + update map. Zero array surgery. Zero SwiftUI-diff noise.
+/// **Why not three structures (dropping `indexMap`):**
+/// The previous design kept a third `indexMap: [String: Int]` to cache each symbol's
+/// array position, enabling O(1) rank-unchanged detection. That bought a minor win
+/// but added a second dictionary that had to be kept in sync on every rank change.
+/// For n = 25 symbols, `log₂(25) ≈ 5 comparisons`, so binary search by the symbol's
+/// **old price** (which we have for free before mutating) finds the slot in ≤5 steps —
+/// practically indistinguishable from O(1). The simpler design is preferred.
 ///
-/// - **Rank-changed slow path (O(log n) binary search + O(n) memory shift for ≤25 items):**
-///   Only paid when the update genuinely moves the symbol to a different rank — rare in practice
-///   since real price feeds move prices by fractional amounts.
+/// **Hot-path per price tick:**
 ///
-/// **Why a linked list isn't better for this use case:**
-/// A doubly-linked list would give O(1) pointer-swap for remove/insert, but SwiftUI's `ForEach`
-/// requires a `RandomAccessCollection`. Linearising the list to an array each render costs O(n),
-/// trading array-shift O(n) for list-flatten O(n) — a wash. The O(1) fast path above is the
-/// correct solution: it avoids touching the array entirely for the dominant no-rank-change case.
+///   • O(1)      — guard: symbol present in map, price actually changed
+///   • O(1)      — mutate `symbolsMap` by key
+///   • O(log n)  — binary-search for current slot using the OLD price
+///   • O(1)      — neighbour check: if rank unchanged, update in-place → done ← dominant case
+///   • O(log n)  — binary-search new insertion point (rank-changed path only)
+///   • O(n)      — array remove+insert shift (rank-changed path only; n ≤ 25 = ~25 copies)
+///
+/// **Why a linked list doesn't help:**
+/// O(1) pointer-swap for remove/insert requires no memory shift, but SwiftUI's `ForEach`
+/// needs a `RandomAccessCollection`. Linearising the list to an array each render costs O(n)
+/// — the same as an array shift. No net gain.
 @MainActor
 @Observable
 public final class PriceFeedViewModel {
 
     // MARK: - Public state
 
-    /// Sorted display array for SwiftUI's `ForEach` — descending by `currentPrice`.
+    /// Sorted display array for SwiftUI's `ForEach`. Descending by `currentPrice`.
     public private(set) var symbols: [StockSymbol] = []
     public private(set) var connectionState: ConnectionState = .disconnected
     public private(set) var isFeedActive = false
@@ -53,10 +58,6 @@ public final class PriceFeedViewModel {
 
     /// Primary O(1) store — maps symbol ID → StockSymbol.
     private var symbolsMap: [String: StockSymbol] = [:]
-
-    /// O(1) position index — maps symbol ID → current index in `symbols`.
-    /// Kept in sync with `symbols` on every structural change.
-    private var indexMap: [String: Int] = [:]
 
     private let pricePublisher: AnyPublisher<PriceUpdate, Never>
     private let connectionStatePublisher: AnyPublisher<ConnectionState, Never>
@@ -78,14 +79,11 @@ public final class PriceFeedViewModel {
         self.startAction = startAction
         self.stopAction = stopAction
 
-        // Build map + sorted array + index map in one pass.
+        // Build the dictionary and the initial sorted array in one pass.
         var map = [String: StockSymbol](minimumCapacity: initialSymbols.count)
         for symbol in initialSymbols { map[symbol.id] = symbol }
-        self.symbolsMap = map
-
-        let sorted = initialSymbols.sorted { $0.currentPrice > $1.currentPrice }
-        self.symbols = sorted
-        self.indexMap = buildIndexMap(from: sorted)
+        symbolsMap = map
+        symbols = initialSymbols.sorted { $0.currentPrice > $1.currentPrice }
 
         setupBindings()
     }
@@ -93,6 +91,7 @@ public final class PriceFeedViewModel {
     // MARK: - O(1) Public Accessor
 
     /// Returns the symbol for a given ID in **O(1)** time.
+    /// Use this instead of scanning `symbols` with `first(where:)`.
     public func symbol(for id: String) -> StockSymbol? {
         symbolsMap[id]
     }
@@ -103,15 +102,14 @@ public final class PriceFeedViewModel {
         connectionStatePublisher
             .sink { [weak self] state in
                 guard let self else { return }
-                self.connectionState = state
-                if state == .disconnected { self.isFeedActive = false }
+                connectionState = state
+                if state == .disconnected { isFeedActive = false }
             }
             .store(in: &cancellables)
 
         pricePublisher
             .sink { [weak self] update in
-                guard let self else { return }
-                self.handlePriceUpdate(update)
+                self?.handlePriceUpdate(update)
             }
             .store(in: &cancellables)
     }
@@ -119,80 +117,92 @@ public final class PriceFeedViewModel {
     // MARK: - Price update hot path
 
     private func handlePriceUpdate(_ update: PriceUpdate) {
-        // O(1) guard — unknown symbol, bail immediately.
-        guard symbolsMap[update.symbol] != nil else { return }
+        // O(1) — bail if symbol is unknown.
+        guard let existing = symbolsMap[update.symbol] else { return }
 
-        // O(1) guard — no actual price change, skip all work.
-        let oldPrice = symbolsMap[update.symbol]!.currentPrice
+        // O(1) — bail if price hasn't actually changed; no-op.
+        let oldPrice = existing.currentPrice
         guard update.price != oldPrice else { return }
 
-        // O(1) — mutate the authoritative dictionary entry.
+        // O(1) — mutate the dictionary entry (source of truth).
         symbolsMap[update.symbol]?.updatePrice(update.price)
         guard let updated = symbolsMap[update.symbol] else { return }
 
-        // O(1) — retrieve current position from index map.
-        guard let currentIndex = indexMap[update.symbol] else { return }
+        // O(log n) — locate the symbol's current slot in the sorted array
+        // by binary-searching on its OLD price (captured above, before mutation).
+        // For n = 25: ≤ 5 comparisons — negligibly different from O(1) in practice.
+        guard let currentIndex = findSortedIndex(id: update.symbol, price: oldPrice) else { return }
 
-        // ─────────────────────────────────────────────────────────
-        // FAST PATH — O(1): rank unchanged.
-        //
-        // Check if the new price still satisfies the sorted invariant
-        // at the symbol's current slot:
-        //   new price ≤ price of left neighbour (higher in list)
-        //   new price ≥ price of right neighbour (lower in list)
-        // If both hold, no element has changed rank — mutate in-place.
-        // ─────────────────────────────────────────────────────────
-        let leftBound  = currentIndex > 0               ? symbols[currentIndex - 1].currentPrice : Double.infinity
+        // ─── Fast path — O(1): rank unchanged ────────────────────────────────
+        // Check whether the new price still satisfies the sorted invariant at
+        // the current slot (new price ≤ left neighbour AND ≥ right neighbour).
+        // This is the dominant case in a live feed: most ticks are tiny
+        // fluctuations that don't move a symbol's rank. Mutate in-place; done.
+        let leftBound  = currentIndex > 0                ? symbols[currentIndex - 1].currentPrice : Double.infinity
         let rightBound = currentIndex < symbols.count - 1 ? symbols[currentIndex + 1].currentPrice : -Double.infinity
 
         if updated.currentPrice <= leftBound && updated.currentPrice >= rightBound {
-            // In-place update — zero array surgery, zero SwiftUI diff cost.
             symbols[currentIndex] = updated
             return
         }
 
-        // ─────────────────────────────────────────────────────────
-        // SLOW PATH — O(log n) search + O(n) shift:
-        // The symbol genuinely moved rank. Remove from old slot,
-        // binary-search the new slot, insert, then rebuild indexMap.
-        // Paid rarely in a real price feed (large price jumps only).
-        // ─────────────────────────────────────────────────────────
+        // ─── Slow path — O(log n) + O(n): rank changed ───────────────────────
+        // Remove from the current slot, binary-search the new insertion point,
+        // and insert. Paid only when the update genuinely moves a symbol's rank.
         symbols.remove(at: currentIndex)
         let newIndex = sortedInsertionIndex(for: updated.currentPrice)
         symbols.insert(updated, at: newIndex)
-
-        // Rebuild the index map only when structure actually changed.
-        // O(n) — but only on rank changes, not every tick.
-        indexMap = buildIndexMap(from: symbols)
     }
 
-    // MARK: - Helpers
+    // MARK: - Sorted-array helpers
 
-    /// Builds an O(1)-lookup index map from a sorted array. Called only on structural change.
-    private func buildIndexMap(from sorted: [StockSymbol]) -> [String: Int] {
-        var map = [String: Int](minimumCapacity: sorted.count)
-        for (index, symbol) in sorted.enumerated() {
-            map[symbol.id] = index
+    /// Finds the index of a symbol by a combination of binary search on `price`
+    /// and a linear scan within any tied-price band. O(log n) amortised.
+    ///
+    /// We search by OLD price (before the update) so the array is still in a
+    /// consistent state when we call this.
+    private func findSortedIndex(id: String, price: Double) -> Int? {
+        // Binary search in a descending array to find any element at `price`.
+        var low = 0, high = symbols.count - 1
+        while low <= high {
+            let mid = (low + high) / 2
+            let midPrice = symbols[mid].currentPrice
+            if midPrice == price {
+                // Found the price band. Scan left and right for the exact ID.
+                // Ties are rare in a real feed, so this branch is O(1) in practice.
+                var i = mid
+                while i >= 0 && symbols[i].currentPrice == price {
+                    if symbols[i].id == id { return i }
+                    i -= 1
+                }
+                i = mid + 1
+                while i < symbols.count && symbols[i].currentPrice == price {
+                    if symbols[i].id == id { return i }
+                    i += 1
+                }
+                return nil // shouldn't happen if map and array are in sync
+            } else if midPrice > price {
+                low = mid + 1
+            } else {
+                high = mid - 1
+            }
         }
-        return map
+        return nil
     }
 
-    /// Binary search for descending-sorted insertion index. O(log n).
+    /// Binary search for the insertion index maintaining descending order. O(log n).
     private func sortedInsertionIndex(for price: Double) -> Int {
-        var low = 0
-        var high = symbols.count
+        var low = 0, high = symbols.count
         while low < high {
             let mid = (low + high) / 2
-            if symbols[mid].currentPrice > price { low = mid + 1 } else { high = mid }
+            symbols[mid].currentPrice > price ? (low = mid + 1) : (high = mid)
         }
         return low
     }
 
     // MARK: - Intents
 
-    public func toggleFeed() {
-        isFeedActive ? stopFeed() : startFeed()
-    }
+    public func toggleFeed() { isFeedActive ? stopFeed() : startFeed() }
 
     public func startFeed() {
         guard !isFeedActive else { return }
